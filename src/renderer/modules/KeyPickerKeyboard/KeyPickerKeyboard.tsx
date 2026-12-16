@@ -596,6 +596,7 @@ function KeyPickerKeyboard(props: Props) {
                     keyCode={code}
                     disabled={disable}
                     actTab="editor"
+                    allowPlayback={actTab !== "super"}
                   />
                   {macros[macroIndex(KC)] ? (
                     <div className="ball-container">

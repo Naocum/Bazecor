@@ -35,3 +35,14 @@ export function macroIndex(code: number): number {
   const info = macroKeyInfo(code);
   return info === null ? -1 : info.macro;
 }
+
+// A macro key moved to macro newIndex, keeping its playback type.
+export function reindexedMacroKey(code: number, newIndex: number): number {
+  const info = macroKeyInfo(code);
+  return info === null ? code : macroKeyCode(newIndex, info.playback);
+}
+
+// A key of a deleted macro: the replacement macro with the same playback, or no key (0).
+export function replacedMacroKey(code: number, replacement: number): number {
+  return replacement === -1 ? 0 : reindexedMacroKey(code, replacement);
+}

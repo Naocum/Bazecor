@@ -117,3 +117,19 @@ test("macro_change_keeps_loop_playback", () => {
   fireEvent.change(screen.getByTestId("macro"), { target: { value: "1" } });
   expect(onMacrosPress).toHaveBeenCalledWith(56449);
 });
+
+test("no_playback_when_not_allowed", () => {
+  // Superkey and combo editors render the picker with the macro tab in editor
+  // mode, but loop codes are not supported there.
+  render(
+    <MacroTab
+      macros={macros}
+      selectedMacro={-1}
+      onMacrosPress={vi.fn()}
+      actTab="editor"
+      allowPlayback={false}
+      keyCode={{ base: 0, modified: 0 }}
+    />,
+  );
+  expect(screen.queryByTestId("playback")).toBeNull();
+});

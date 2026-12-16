@@ -57,6 +57,7 @@ import { useDevice } from "@Renderer/DeviceContext";
 import { i18n } from "@Renderer/i18n";
 import Backup from "../../api/backup";
 import Keymap, { KeymapDB } from "../../api/keymap";
+import { macroIndex, reindexedMacroKey, replacedMacroKey } from "../../api/keymap/unintMacroCodes";
 
 import Store from "../utils/Store";
 import getLanguage from "../utils/language";
@@ -284,10 +285,12 @@ function MacroEditor(props: MacroEditorProps) {
     for (let i = 0; i < listToDelete.length; i += 1) {
       if (listToDelete[i].newKey === -1) {
         keymap.custom[listToDelete[i].layer][listToDelete[i].pos] = keymapDB.parse(
-          selectedList === -1 ? 0 : selectedList + 53852,
+          replacedMacroKey(listToDelete[i].key.keyCode, selectedList),
         );
       } else {
-        keymap.custom[listToDelete[i].layer][listToDelete[i].pos] = keymapDB.parse(listToDelete[i].newKey + 53852);
+        keymap.custom[listToDelete[i].layer][listToDelete[i].pos] = keymapDB.parse(
+          reindexedMacroKey(listToDelete[i].key.keyCode, listToDelete[i].newKey),
+        );
       }
     }
     for (let i = 0; i < listToDeleteS.length; i += 1) {
@@ -344,7 +347,10 @@ function MacroEditor(props: MacroEditorProps) {
       const filteredKeys = keymap.custom
         ? keymap.custom
             .map((layer, layerIdx) =>
-              layer.map((key, pos) => ({ layer: layerIdx, key, pos, newKey })).filter(elem => elem.key.keyCode === macroID),
+              layer
+                .map((key, pos) => ({ layer: layerIdx, key, pos, newKey }))
+                // normal and uninterrupting (loop/hold/once) keys of this macro
+                .filter(elem => macroIndex(elem.key.keyCode) === macros[i].id),
             )
             .flat()
         : [];

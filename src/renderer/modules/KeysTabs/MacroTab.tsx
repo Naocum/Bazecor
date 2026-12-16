@@ -20,6 +20,8 @@ interface MacroTabProps {
   actTab: string;
   keyCode?: SegmentedKeyType;
   disabled?: boolean;
+  // Loop codes only work on layout keys: the firmware doesn't play them from Superkeys or combos.
+  allowPlayback?: boolean;
 }
 
 interface MacroItem {
@@ -36,11 +38,11 @@ const PLAYBACK_OPTIONS: { value: Playback; name: string }[] = [
 ];
 
 const MacroTab = (props: MacroTabProps) => {
-  const { macros, selectedMacro, onMacrosPress, disabled, keyCode, actTab } = props;
+  const { macros, selectedMacro, onMacrosPress, disabled, keyCode, actTab, allowPlayback = true } = props;
   const [oldKC, setOldKC] = useState(-1);
   const [selected, setSelected] = useState(-1);
   const [playback, setPlayback] = useState<Playback>("normal");
-  const showPlayback = actTab === "editor";
+  const showPlayback = actTab === "editor" && allowPlayback;
   const navigate = useNavigate();
 
   // sendMacro function to props onMacrosPress function to send macro to MacroCreator

@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { macroIndex, macroKeyCode, macroKeyInfo } from "./unintMacroCodes";
+import { macroIndex, macroKeyCode, macroKeyInfo, reindexedMacroKey, replacedMacroKey } from "./unintMacroCodes";
 import { KeymapDB } from ".";
 
 vi.mock("@Renderer/utils/Store", () => ({ default: { getStore: () => ({ get: (): unknown => undefined }) } }));
@@ -39,5 +39,19 @@ describe("uninterrupting macro key codes", () => {
     expect(db.parse(53855).extraLabel).toBe("MACRO");
     expect(db.keySegmentor(56451)).toEqual({ base: 3, modified: 56448 });
     expect(db.keySegmentor(56579)).toEqual({ base: 3, modified: 56576 });
+  });
+
+  test("reindex_keeps_playback", () => {
+    // macro 5 moves down to 4 when an earlier macro is deleted
+    expect(reindexedMacroKey(56320 + 5, 4)).toBe(56320 + 4);
+    expect(reindexedMacroKey(56448 + 5, 4)).toBe(56448 + 4);
+    expect(reindexedMacroKey(53852 + 5, 4)).toBe(53852 + 4);
+  });
+
+  test("replaced_key_for_deleted_macro", () => {
+    // keys of a deleted macro get the replacement macro, same playback, or no key
+    expect(replacedMacroKey(56576 + 2, 7)).toBe(56576 + 7);
+    expect(replacedMacroKey(56576 + 2, -1)).toBe(0);
+    expect(replacedMacroKey(53852 + 2, 7)).toBe(53852 + 7);
   });
 });
