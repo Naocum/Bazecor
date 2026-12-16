@@ -29,6 +29,7 @@ import ModifiersTable, { ModifiedModifiersTables, HyperMehTable } from "./db/mod
 import NavigationTable, { ModifiedNavigationTables } from "./db/navigation";
 import LEDEffectsTable from "./db/ledeffects";
 import MacrosTable from "./db/macros";
+import { UnintToggleTable, UnintHoldTable, UnintOnceTable } from "./db/unintmacros";
 import SuperKeyTable from "./db/superkeys";
 import TapDanceTable from "./db/tapdance";
 import { Battery, Bluetooth, Energy, RF, Overlay } from "./db/wireless";
@@ -76,6 +77,9 @@ const defaultBaseKeyCodeTable: BaseKeycodeTableType[] = [
 
   LEDEffectsTable,
   MacrosTable,
+  UnintToggleTable,
+  UnintHoldTable,
+  UnintOnceTable,
   SuperKeyTable,
   TapDanceTable,
   MediaControlTable,
@@ -249,6 +253,15 @@ class KeymapDB {
       case MacrosTable.keys.map(r => r.code).includes(keyCode):
         // Macros keys
         return { base: keyCode - 53852, modified: 53852 };
+      case keyCode >= 56320 && keyCode < 56448:
+        // Uninterrupting toggle loop macro keys
+        return { base: keyCode - 56320, modified: 56320 };
+      case keyCode >= 56448 && keyCode < 56576:
+        // Uninterrupting hold loop macro keys
+        return { base: keyCode - 56448, modified: 56448 };
+      case keyCode >= 56576 && keyCode < 56704:
+        // Uninterrupting play once macro keys
+        return { base: keyCode - 56576, modified: 56576 };
       case SuperKeyTable.keys.map(r => r.code).includes(keyCode):
         // Superkeys keys
         return { base: keyCode - 53980, modified: 53980 };
