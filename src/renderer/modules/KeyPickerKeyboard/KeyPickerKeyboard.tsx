@@ -35,6 +35,7 @@ import { MacrosType } from "@Renderer/types/macros";
 import { SuperkeysType } from "@Renderer/types/superkeys";
 import Store from "@Renderer/utils/Store";
 import { KeymapDB } from "../../../api/keymap";
+import { macroIndex, macroKeyInfo } from "../../../api/keymap/unintMacroCodes";
 import { Picker } from ".";
 
 import ModPicker from "./ModPicker";
@@ -302,7 +303,8 @@ function KeyPickerKeyboard(props: Props) {
   };
   const [state, setState] = useState<State>(initialState);
   const prevState = useRef(state);
-  const [keymapDB] = useState(new KeymapDB());
+  // Constructing KeymapDB refreshes the shared key tables for the current language.
+  useState(new KeymapDB());
   const store = Store.getStore();
   const sk20 = Boolean(store.get("capabilities.sk20"));
   const autoshiftAvailable = Boolean(store.get("capabilities.autoshift"));
@@ -355,7 +357,7 @@ function KeyPickerKeyboard(props: Props) {
     if (keyCode >= 20481 && keyCode <= 20488) tab = "tabMouse";
     if (keyCode >= 20497 && keyCode <= 20504) tab = "tabMouse";
     if (keyCode >= 20545 && keyCode <= 20560) tab = "tabMouse";
-    if (keyCode >= 53852 && keyCode <= 53979) tab = "tabMacro";
+    if (macroKeyInfo(keyCode) !== null) tab = "tabMacro";
     if (keyCode >= 53980 && keyCode <= 54109) tab = "tabSuperKeys";
     if (keyCode >= 54108 && keyCode <= 54111) tab = "tabWireless";
     if (keyCode >= 54112 && keyCode <= 54114) tab = "tabLayerLens";
@@ -508,8 +510,8 @@ function KeyPickerKeyboard(props: Props) {
                     selectedlanguage={selectedlanguage}
                   />
                   <div className="w-full flex flex-wrap items-center justify-between gap-6 mt-4">
-                    <div className={`flex ${macros[KC - 53852] ? "ModPickerScrollHidden" : ""} ${disable ? "disable" : ""}`}>
-                      {!superkeys[superk.indexOf(KC)] || !macros[KC - 53852] ? (
+                    <div className={`flex ${macros[macroIndex(KC)] ? "ModPickerScrollHidden" : ""} ${disable ? "disable" : ""}`}>
+                      {!superkeys[superk.indexOf(KC)] || !macros[macroIndex(KC)] ? (
                         <div className="flex gap-2 flex-col lg:flex-row lg:gap-4">
                           <ModPicker
                             keyCode={code}
@@ -567,7 +569,7 @@ function KeyPickerKeyboard(props: Props) {
                   activeTab={layerShift ? "combo" : actTab}
                   selectedlanguage={selectedlanguage}
                   keyCode={code}
-                  macro={macros[KC - 53852]}
+                  macro={macros[macroIndex(KC)]}
                   action={action}
                 />
                 <div className="mt-4">
@@ -589,17 +591,17 @@ function KeyPickerKeyboard(props: Props) {
                 <>
                   <MacroTab
                     macros={macros}
-                    selectedMacro={keymapDB.parse(code.base + code.modified).extraLabel === "MACRO" ? code.base : -1}
+                    selectedMacro={macroIndex(code.base + code.modified)}
                     onMacrosPress={onKeySelect}
                     keyCode={code}
                     disabled={disable}
                     actTab="editor"
                   />
-                  {macros[KC - 53852] ? (
+                  {macros[macroIndex(KC)] ? (
                     <div className="ball-container">
                       <h5 className="ball-title">Preview macro</h5>
                       <div className="ball-inner">
-                        {macros[KC - 53852].macro.split(" ").map((data, i) => (
+                        {macros[macroIndex(KC)].macro.split(" ").map((data, i) => (
                           <div className="ball" key={`LtrIdx-${JSON.stringify(data) + String(i)}`}>
                             {data}
                           </div>

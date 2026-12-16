@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SegmentedKeyType } from "@Renderer/types/layout";
 import { MacrosType } from "@Renderer/types/macros";
 import { useNavigate } from "react-router-dom";
+import { Playback, macroKeyCode, macroKeyInfo } from "../../../api/keymap/unintMacroCodes";
 
 interface MacroTabProps {
   macros: MacrosType[];
@@ -27,16 +28,25 @@ interface MacroItem {
   disabled: boolean;
 }
 
+const PLAYBACK_OPTIONS: { value: Playback; name: string }[] = [
+  { value: "normal", name: "Normal" },
+  { value: "toggle", name: "Toggle loop" },
+  { value: "hold", name: "Hold loop" },
+  { value: "once", name: "Play once (uninterrupting)" },
+];
+
 const MacroTab = (props: MacroTabProps) => {
   const { macros, selectedMacro, onMacrosPress, disabled, keyCode, actTab } = props;
   const [oldKC, setOldKC] = useState(-1);
   const [selected, setSelected] = useState(-1);
+  const [playback, setPlayback] = useState<Playback>("normal");
+  const showPlayback = actTab === "editor";
   const navigate = useNavigate();
 
   // sendMacro function to props onMacrosPress function to send macro to MacroCreator
-  const sendMacro = (sel: number) => {
-    log.info("sending macro number", sel);
-    onMacrosPress(sel + 53852);
+  const sendMacro = (sel: number, play: Playback = showPlayback ? playback : "normal") => {
+    log.info("sending macro number", sel, play);
+    onMacrosPress(macroKeyCode(sel, play));
   };
 
   // update value when dropdown is changed
@@ -45,6 +55,13 @@ const MacroTab = (props: MacroTabProps) => {
     const parseSelected = parseInt(newValue, 10);
     setSelected(parseSelected);
     if (actTab === "editor") sendMacro(parseSelected);
+  };
+
+  // update value when the playback type is changed; needs a macro to apply to
+  const changePlayback = (newValue: string) => {
+    const play = newValue as Playback;
+    setPlayback(play);
+    if (actTab === "editor" && selected >= 0) sendMacro(selected, play);
   };
 
   const macrosAux = macros.map((item: any, index: number) => {
@@ -69,12 +86,14 @@ const MacroTab = (props: MacroTabProps) => {
   };
 
   useEffect(() => {
-    setSelected(macros.length > 0 && keyCode && keyCode.modified === 53852 ? keyCode.base : -1);
+    const info = keyCode ? macroKeyInfo(keyCode.base + keyCode.modified) : null;
+    setSelected(macros.length > 0 && info ? info.macro : -1);
+    setPlayback(info ? info.playback : "normal");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keyCode]);
 
   useEffect(() => {
-    if (keyCode && keyCode.base + keyCode.modified !== oldKC && !(keyCode.modified === 53852)) {
+    if (keyCode && keyCode.base + keyCode.modified !== oldKC && macroKeyInfo(keyCode.base + keyCode.modified) === null) {
       setOldKC(keyCode.base + keyCode.modified);
       setSelected(-1);
     }
@@ -92,7 +111,7 @@ const MacroTab = (props: MacroTabProps) => {
             {i18n.editor.macros.macroTab.label}
           </Heading>
           <div className="flex items-center gap-3">
-            <Select value={String(selected)} onValueChange={changeSelected}>
+            <Select name="macro" value={String(selected)} onValueChange={changeSelected}>
               <SelectTrigger className="w-[280px]">
                 <SelectValue placeholder="Select Macro" />
               </SelectTrigger>
@@ -116,6 +135,27 @@ const MacroTab = (props: MacroTabProps) => {
               Create and Edit Macros
             </Button>
           </div>
+          {showPlayback ? (
+            <>
+              <Heading headingLevel={4} renderAs="h4" className="!mt-4 !mb-1 !text-base">
+                Playback
+              </Heading>
+              <Select name="playback" value={playback} onValueChange={changePlayback}>
+                <SelectTrigger className="w-[280px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PLAYBACK_OPTIONS.map(option => (
+                    <SelectItem value={option.value} key={`playbackItem-${option.value}`}>
+                      {option.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </>
+          ) : (
+            ""
+          )}
         </div>
         {actTab === "super" ? (
           <div className="mt-auto ml-auto">

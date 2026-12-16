@@ -61,6 +61,7 @@ import { ComboBreakDialog } from "@Renderer/components/molecules/CustomModal/Com
 import { DygmaDeviceInfoType } from "@Renderer/types/dygmaDefs";
 import BlankTable from "../../api/keymap/db/blanks";
 import Keymap, { KeymapDB } from "../../api/keymap";
+import { macroIndex } from "../../api/keymap/unintMacroCodes";
 import { rgb2w } from "../../api/color";
 import Backup from "../../api/backup";
 import {
@@ -1321,8 +1322,8 @@ const LayoutEditor = (props: LayoutEditorProps) => {
     if (localLayerData !== undefined) {
       localLayerData = localLayerData.map(key => {
         const newMKey = key;
-        if (key.extraLabel === "MACRO") {
-          const MNumber = key.keyCode - 53852;
+        if (["MACRO", "LOOP", "HOLD", "ONCE"].includes(key.extraLabel as string)) {
+          const MNumber = macroIndex(key.keyCode);
           if (
             macros[MNumber] !== undefined &&
             macros[MNumber].name !== undefined &&
